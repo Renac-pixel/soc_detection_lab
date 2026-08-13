@@ -1,0 +1,18 @@
+# Behavior-based auditd detection rules
+# Deploy to: /etc/audit/rules.d/attack.rules
+# Load with: sudo augenrules --load && sudo systemctl restart auditd
+#
+# Each rule tags matching activity with a -k "key" that is searched in Splunk.
+
+# T1003.008 - Credential Access: read of the password-hash file
+-w /etc/shadow -p rwa -k cred_access
+
+# T1136.001 - Persistence: creation/modification of local accounts
+-w /etc/passwd -p wa -k account_mod
+
+# T1053.003 - Persistence: cron-based scheduled jobs (system + per-user)
+-w /etc/crontab -p wa -k persistence
+-w /var/spool/cron/ -p wa -k persistence
+
+# Context: log every program execution (64-bit) for process attribution
+-a always,exit -F arch=b64 -S execve -k exec
